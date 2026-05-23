@@ -1,0 +1,93 @@
+import { ScrollView, View, Text, StyleSheet } from 'react-native';
+import { MaterialIcons } from '@expo/vector-icons';
+
+const TEAM = [
+  {
+    name: 'Asenathi',
+    role: 'Security Architect',
+    bio: 'Designed the three-layer threat model and the unified event schema. Leads penetration testing and BOLA hardening.',
+    icon: 'security',
+    color: '#1E63D8',
+  },
+  {
+    name: 'Ngwako',
+    role: 'ML Engineer',
+    bio: 'Built and tuned the Isolation Forest anomaly detection pipeline, including feature engineering and model retraining automation.',
+    icon: 'psychology',
+    color: '#6C3FC5',
+  },
+  {
+    name: 'Titelo',
+    role: 'Backend Engineer',
+    bio: 'Implemented the FastAPI hub — auth, RBAC, POPIA-compliant document storage, and the event ingest pipeline.',
+    icon: 'code',
+    color: '#2FAE5A',
+  },
+  {
+    name: 'Samukelisiwe',
+    role: 'Frontend Engineer',
+    bio: 'Built the Expo cross-platform dashboard and marketing site, including all UI components, the threat map, and the upload portal.',
+    icon: 'phone-iphone',
+    color: '#F2A100',
+  },
+];
+
+export default function Team() {
+  return (
+    <ScrollView style={s.scroll} contentContainerStyle={s.container}>
+      <Text style={s.pageTitle}>Team SentinelX</Text>
+      <Text style={s.pageSub}>
+        A four-person team from the University of Fort Hare, competing in the ITWeb Cybersecurity Challenge 2026.
+      </Text>
+
+      <View style={s.grid}>
+        {TEAM.map((member) => (
+          <View key={member.name} style={[s.card, { borderTopColor: member.color }]}>
+            <View style={[s.avatar, { backgroundColor: `${member.color}22` }]}>
+              <MaterialIcons name={member.icon} size={28} color={member.color} />
+            </View>
+            <Text style={s.name}>{member.name}</Text>
+            <Text style={[s.role, { color: member.color }]}>{member.role}</Text>
+            <Text style={s.bio}>{member.bio}</Text>
+          </View>
+        ))}
+      </View>
+
+      <View style={s.competition}>
+        <MaterialIcons name="emoji-events" size={20} color="#F2A100" />
+        <View style={s.competitionInfo}>
+          <Text style={s.competitionTitle}>ITWeb Cybersecurity Challenge 2026</Text>
+          <Text style={s.competitionSub}>70% security weighting · University of Fort Hare · Team SentinelX</Text>
+        </View>
+      </View>
+    </ScrollView>
+  );
+}
+
+const s = StyleSheet.create({
+  scroll: { flex: 1, backgroundColor: '#F8FAFB' },
+  container: { padding: 20, gap: 20, paddingBottom: 48 },
+  pageTitle: { fontSize: 24, fontWeight: '800', color: '#0A1428' },
+  pageSub: { fontSize: 14, color: '#6B7A99', lineHeight: 20 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
+  card: {
+    backgroundColor: '#fff', borderRadius: 12, padding: 20, gap: 8,
+    borderTopWidth: 4, minWidth: 260, flex: 1,
+    shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2,
+  },
+  avatar: {
+    width: 52, height: 52, borderRadius: 26,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  name: { fontSize: 17, fontWeight: '800', color: '#0A1428' },
+  role: { fontSize: 11, fontWeight: '700', textTransform: 'uppercase' },
+  bio: { fontSize: 13, color: '#6B7A99', lineHeight: 20 },
+  competition: {
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+    backgroundColor: '#fff', borderRadius: 10, padding: 16,
+    borderWidth: 1, borderColor: '#F2A10044',
+  },
+  competitionInfo: { flex: 1 },
+  competitionTitle: { fontSize: 14, fontWeight: '700', color: '#0A1428' },
+  competitionSub: { fontSize: 11, color: '#6B7A99', marginTop: 2 },
+});

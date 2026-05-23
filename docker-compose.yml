@@ -1,0 +1,96 @@
+services:
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $POSTGRES_USER"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - thabashield
+
+  hub:
+    build:
+      context: .
+      dockerfile: Dockerfile.hub
+    restart: unless-stopped
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./hub:/app
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - thabashield
+
+  client:
+    build:
+      context: .
+      dockerfile: Dockerfile.client
+    restart: unless-stopped
+    ports:
+      - "19006:19006"
+    volumes:
+      - ./client:/app
+      - /app/node_modules
+    environment:
+      - EXPO_DEV_CLIENT=false
+      - REACT_NATIVE_PACKAGER_HOSTNAME=0.0.0.0
+      - EXPO_PUBLIC_HUB_URL=http://localhost:8000
+    networks:
+      - thabashield
+
+  traffic-generator:
+    build:
+      context: .
+      dockerfile: Dockerfile.traffic
+    restart: unless-stopped
+    depends_on:
+      hub:
+        condition: service_healthy
+    env_file:
+      - .env
+    command: ["python", "traffic_generator.py"]
+    networks:
+      - thabashield
+
+  safecharge-emulator:
+    build:
+      context: .
+      dockerfile: Dockerfile.safecharge
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+    env_file:
+      - .env
+    environment:
+      - SAFECHARGE_PORT=9000
+      - SAFECHARGE_HOST=0.0.0.0
+    volumes:
+      - ./safecharge-emulator:/app
+    command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "9000", "--reload"]
+    networks:
+      - thabashield
+
+volumes:
+  db_data:
+
+networks:
+  thabashield:
+    driver: bridge
