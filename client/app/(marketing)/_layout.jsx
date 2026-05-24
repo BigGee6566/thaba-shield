@@ -1,6 +1,7 @@
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Platform } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import { Slot, useRouter, useSegments } from 'expo-router';
-import ThreeRingShield from '../../components/ThreeRingShield';
+import { dark } from '../../lib/theme';
+import ShieldMark from '../../components/ShieldMark';
 
 const NAV = [
   { key: '',          label: 'Home' },
@@ -22,12 +23,15 @@ export default function MarketingLayout() {
 
   return (
     <View style={s.root}>
-      {/* Top nav */}
       <View style={s.navbar}>
-        <View style={s.brand}>
-          <ThreeRingShield size={28} />
-          <Text style={s.brandName}>ThabaShield</Text>
-        </View>
+        <TouchableOpacity style={s.brand} onPress={() => nav('')}>
+          <ShieldMark size={32} />
+          <Text style={s.brandName}>
+            <Text style={{ color: dark.ink.primary }}>Thaba</Text>
+            <Text style={{ color: dark.brand.red }}>Shield</Text>
+          </Text>
+        </TouchableOpacity>
+
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.navLinks}>
           {NAV.map((n) => (
             <TouchableOpacity key={n.key} onPress={() => nav(n.key)} style={s.navItem}>
@@ -42,12 +46,10 @@ export default function MarketingLayout() {
         </ScrollView>
       </View>
 
-      {/* Page content */}
       <View style={s.content}>
         <Slot />
       </View>
 
-      {/* Footer */}
       <View style={s.footer}>
         <Text style={s.footerText}>© 2026 ThabaShield · Team SentinelX · Built for ITWeb Cybersecurity Challenge</Text>
       </View>
@@ -56,29 +58,29 @@ export default function MarketingLayout() {
 }
 
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#F8FAFB' },
+  root: { flex: 1, backgroundColor: dark.bg.deep },
   navbar: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: '#fff', paddingHorizontal: 20, paddingVertical: 14,
-    borderBottomWidth: 1, borderBottomColor: '#E5EAF0',
-    shadowColor: '#000', shadowOpacity: 0.04, shadowRadius: 4, shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
+    backgroundColor: dark.bg.panel,
+    paddingHorizontal: 20, paddingVertical: 12,
+    borderBottomWidth: 1, borderBottomColor: dark.ink.hairline,
   },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 8, marginRight: 20 },
-  brandName: { fontSize: 16, fontWeight: '800', color: '#0A1428' },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 10, marginRight: 20 },
+  brandName: { fontSize: 17, fontWeight: '800' },
   navLinks: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   navItem: { paddingHorizontal: 12, paddingVertical: 6 },
-  navLabel: { fontSize: 13, color: '#6B7A99', fontWeight: '500' },
-  navActive: { color: '#1E63D8', fontWeight: '700' },
+  navLabel: { fontSize: 13, color: dark.ink.muted, fontWeight: '500' },
+  navActive: { color: dark.ink.primary, fontWeight: '700' },
   loginBtn: {
-    marginLeft: 8, backgroundColor: '#1E63D8',
+    marginLeft: 8, backgroundColor: dark.brand.red,
     paddingHorizontal: 16, paddingVertical: 7, borderRadius: 6,
   },
   loginText: { color: '#fff', fontSize: 13, fontWeight: '700' },
   content: { flex: 1 },
   footer: {
     paddingVertical: 16, paddingHorizontal: 20,
-    borderTopWidth: 1, borderTopColor: '#E5EAF0', backgroundColor: '#fff',
+    borderTopWidth: 1, borderTopColor: dark.ink.hairline,
+    backgroundColor: dark.bg.panel,
   },
-  footerText: { fontSize: 10, color: '#9AAAC0', textAlign: 'center' },
+  footerText: { fontSize: 10, color: dark.ink.muted, textAlign: 'center' },
 });

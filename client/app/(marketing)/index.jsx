@@ -1,7 +1,8 @@
 import { ScrollView, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
-import ThreeRingShield from '../../components/ThreeRingShield';
+import { dark } from '../../lib/theme';
+import ShieldMark from '../../components/ShieldMark';
 
 const LAYERS = [
   {
@@ -9,7 +10,7 @@ const LAYERS = [
     title: 'Secure Univio',
     subtitle: 'Layer 1 — Identity & Document Integrity',
     body: 'Hash-based provenance verification identifies forged or tampered credentials before they reach your systems.',
-    color: '#1E63D8',
+    color: dark.brand.blue,
   },
   {
     icon: 'show-chart',
@@ -23,8 +24,15 @@ const LAYERS = [
     title: 'SafeCharge',
     subtitle: 'Layer 3 — Physical Station Safety',
     body: 'Real-time telemetry from EV charging stations detects tamper events, firmware anomalies, and voltage irregularities.',
-    color: '#2FAE5A',
+    color: dark.status.green,
   },
+];
+
+const STATS = [
+  ['3',      'Security Layers'],
+  ['100%',   'Hash-only Storage'],
+  ['30 day', 'Data TTL'],
+  ['0',      'Raw Files Stored'],
 ];
 
 export default function MarketingHome() {
@@ -32,84 +40,143 @@ export default function MarketingHome() {
 
   return (
     <ScrollView style={s.scroll} contentContainerStyle={s.container}>
+
       {/* Hero */}
       <View style={s.hero}>
-        <ThreeRingShield size={96} />
-        <Text style={s.heroTitle}>Cyber Resilience at Every Layer</Text>
+        <ShieldMark size={96} />
+        <Text style={s.heroTitle}>Cyber Resilience{'\n'}at Every Layer</Text>
         <Text style={s.heroSub}>
-          ThabaShield unifies identity protection, API behavioural intelligence, and physical-layer safety
-          into a single operational dashboard — so threats are detected before damage is done.
+          ThabaShield unifies identity protection, API behavioural intelligence, and
+          physical-layer safety into a single operational dashboard — so threats are
+          detected before damage is done.
         </Text>
         <View style={s.ctaRow}>
           <TouchableOpacity style={s.ctaPrimary} onPress={() => router.push('/(auth)/login')}>
+            <MaterialIcons name="lock-open" size={16} color="#fff" />
             <Text style={s.ctaPrimaryText}>Access Dashboard</Text>
           </TouchableOpacity>
           <TouchableOpacity style={s.ctaSecondary} onPress={() => router.push('/(marketing)/solutions')}>
-            <Text style={s.ctaSecondaryText}>Learn More</Text>
+            <Text style={s.ctaSecondaryText}>Explore Solutions</Text>
           </TouchableOpacity>
         </View>
+      </View>
+
+      {/* Stats strip */}
+      <View style={s.stats}>
+        {STATS.map(([value, label]) => (
+          <View key={label} style={s.stat}>
+            <Text style={s.statValue}>{value}</Text>
+            <Text style={s.statLabel}>{label}</Text>
+          </View>
+        ))}
+      </View>
+
+      {/* Section heading */}
+      <View style={s.sectionHead}>
+        <Text style={s.sectionTitle}>Three-Layer Defence</Text>
+        <Text style={s.sectionSub}>
+          Each layer operates independently — a breach in one cannot cascade through the others.
+        </Text>
       </View>
 
       {/* Layer cards */}
       <View style={s.layers}>
         {LAYERS.map((l) => (
           <View key={l.title} style={[s.layerCard, { borderTopColor: l.color }]}>
-            <MaterialIcons name={l.icon} size={28} color={l.color} />
-            <Text style={s.layerTitle}>{l.title}</Text>
-            <Text style={s.layerSub}>{l.subtitle}</Text>
-            <Text style={s.layerBody}>{l.body}</Text>
+            <View style={[s.iconBadge, { backgroundColor: l.color + '22' }]}>
+              <MaterialIcons name={l.icon} size={24} color={l.color} />
+            </View>
+            <View style={s.layerText}>
+              <Text style={s.layerTitle}>{l.title}</Text>
+              <Text style={s.layerSub}>{l.subtitle}</Text>
+              <Text style={s.layerBody}>{l.body}</Text>
+            </View>
           </View>
         ))}
       </View>
 
       {/* POPIA notice */}
       <View style={s.popia}>
-        <MaterialIcons name="security" size={16} color="#6B7A99" />
+        <MaterialIcons name="security" size={16} color={dark.ink.muted} />
         <Text style={s.popiaText}>
-          Your uploaded documents are analysed for security threats. Only file metadata and hash are stored. Files are purged after 30 days.
+          Your uploaded documents are analysed for security threats. Only file metadata
+          and hash are stored. Files are purged after 30 days.
         </Text>
       </View>
 
-      {/* Stats strip */}
-      <View style={s.stats}>
-        {[['3', 'Security Layers'], ['100%', 'Hash-only Storage'], ['30 day', 'Data TTL'], ['0', 'Raw Files Stored']].map(([v, l]) => (
-          <View key={l} style={s.stat}>
-            <Text style={s.statValue}>{v}</Text>
-            <Text style={s.statLabel}>{l}</Text>
-          </View>
-        ))}
-      </View>
     </ScrollView>
   );
 }
 
 const s = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: '#F8FAFB' },
+  scroll: { flex: 1, backgroundColor: dark.bg.deep },
   container: { paddingBottom: 48 },
-  hero: { alignItems: 'center', padding: 40, gap: 16, backgroundColor: '#fff' },
-  heroTitle: { fontSize: 28, fontWeight: '800', color: '#0A1428', textAlign: 'center', lineHeight: 36 },
-  heroSub: { fontSize: 15, color: '#6B7A99', textAlign: 'center', lineHeight: 22, maxWidth: 560 },
+
+  hero: {
+    alignItems: 'center', paddingHorizontal: 32,
+    paddingTop: 52, paddingBottom: 40, gap: 16,
+  },
+  heroTitle: {
+    fontSize: 30, fontWeight: '800', color: dark.ink.primary,
+    textAlign: 'center', lineHeight: 38, marginTop: 8,
+  },
+  heroSub: {
+    fontSize: 14, color: dark.ink.muted,
+    textAlign: 'center', lineHeight: 22, maxWidth: 520,
+  },
   ctaRow: { flexDirection: 'row', gap: 12, marginTop: 8, flexWrap: 'wrap', justifyContent: 'center' },
-  ctaPrimary: { backgroundColor: '#1E63D8', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8 },
+  ctaPrimary: {
+    backgroundColor: dark.brand.red, flexDirection: 'row', alignItems: 'center',
+    gap: 8, paddingHorizontal: 24, paddingVertical: 13, borderRadius: 8,
+  },
   ctaPrimaryText: { color: '#fff', fontWeight: '700', fontSize: 14 },
-  ctaSecondary: { borderWidth: 2, borderColor: '#1E63D8', paddingHorizontal: 24, paddingVertical: 10, borderRadius: 8 },
-  ctaSecondaryText: { color: '#1E63D8', fontWeight: '700', fontSize: 14 },
+  ctaSecondary: {
+    borderWidth: 1, borderColor: dark.ink.hairline, backgroundColor: dark.bg.panel,
+    paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8,
+  },
+  ctaSecondaryText: { color: dark.ink.primary, fontWeight: '600', fontSize: 14 },
+
+  stats: {
+    flexDirection: 'row', backgroundColor: dark.bg.elev,
+    paddingVertical: 22, paddingHorizontal: 16,
+    borderTopWidth: 1, borderBottomWidth: 1, borderColor: dark.ink.hairline,
+  },
+  stat: { flex: 1, alignItems: 'center', gap: 4 },
+  statValue: { fontSize: 20, fontWeight: '800', color: dark.brand.red },
+  statLabel: {
+    fontSize: 9, color: dark.ink.muted,
+    textAlign: 'center', textTransform: 'uppercase', letterSpacing: 0.5,
+  },
+
+  sectionHead: { paddingHorizontal: 24, paddingTop: 36, paddingBottom: 4, alignItems: 'center' },
+  sectionTitle: { fontSize: 18, fontWeight: '800', color: dark.ink.primary, textAlign: 'center' },
+  sectionSub: {
+    fontSize: 12, color: dark.ink.muted,
+    textAlign: 'center', lineHeight: 18, marginTop: 6, maxWidth: 420,
+  },
+
   layers: { padding: 20, gap: 14 },
   layerCard: {
-    backgroundColor: '#fff', borderRadius: 12, padding: 20, gap: 6,
-    borderTopWidth: 4, shadowColor: '#000', shadowOpacity: 0.06,
-    shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2,
+    backgroundColor: dark.bg.panel, borderRadius: 12, padding: 18,
+    flexDirection: 'row', gap: 14, alignItems: 'flex-start',
+    borderTopWidth: 3, borderWidth: 1, borderColor: dark.ink.hairline,
   },
-  layerTitle: { fontSize: 16, fontWeight: '800', color: '#0A1428' },
-  layerSub: { fontSize: 11, color: '#9AAAC0', fontWeight: '600', textTransform: 'uppercase' },
-  layerBody: { fontSize: 13, color: '#6B7A99', lineHeight: 20 },
+  iconBadge: {
+    width: 44, height: 44, borderRadius: 10,
+    justifyContent: 'center', alignItems: 'center', flexShrink: 0,
+  },
+  layerText: { flex: 1, gap: 4 },
+  layerTitle: { fontSize: 15, fontWeight: '800', color: dark.ink.primary },
+  layerSub: {
+    fontSize: 10, color: dark.ink.muted, fontWeight: '600',
+    textTransform: 'uppercase', letterSpacing: 0.5,
+  },
+  layerBody: { fontSize: 13, color: dark.ink.muted, lineHeight: 19 },
+
   popia: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 8,
-    backgroundColor: '#EEF3FB', margin: 20, borderRadius: 8, padding: 12,
+    backgroundColor: dark.bg.panel, marginHorizontal: 20, marginTop: 4,
+    borderRadius: 8, padding: 12, borderWidth: 1, borderColor: dark.ink.hairline,
   },
-  popiaText: { flex: 1, fontSize: 11, color: '#6B7A99', lineHeight: 16 },
-  stats: { flexDirection: 'row', backgroundColor: '#0A1428', paddingVertical: 24, paddingHorizontal: 20, gap: 0 },
-  stat: { flex: 1, alignItems: 'center', gap: 4 },
-  statValue: { fontSize: 22, fontWeight: '800', color: '#fff' },
-  statLabel: { fontSize: 9, color: '#93A4BF', textAlign: 'center', textTransform: 'uppercase' },
+  popiaText: { flex: 1, fontSize: 11, color: dark.ink.muted, lineHeight: 16 },
 });
