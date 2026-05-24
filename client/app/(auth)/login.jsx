@@ -58,6 +58,30 @@ export default function Login() {
     }
   }
 
+  // Uses literal credentials so it doesn't depend on async setState.
+  async function handleDemoLogin() {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await authApi.login('admin@thabashield.local', 'Admin@password');
+      const { access_token, refresh_token } = res.data;
+      await setTokens({ accessToken: access_token, refreshToken: refresh_token });
+      useAuthStore.getState().updateTokens({ accessToken: access_token, refreshToken: refresh_token });
+      const meRes = await authApi.me();
+      setAuth({ user: meRes.data, accessToken: access_token, refreshToken: refresh_token });
+      router.replace('/(console)/dashboard');
+    } catch (err) {
+      const status = err?.response?.status;
+      if (status === 429) {
+        setError('Account temporarily locked. Too many failed attempts. Please try again later.');
+      } else {
+        setError('Demo login failed. Check Railway deployment is running.');
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <KeyboardAvoidingView
       style={s.root}
@@ -114,6 +138,11 @@ export default function Login() {
                 : <Text style={s.btnText}>Sign In</Text>
               }
             </TouchableOpacity>
+
+            <TouchableOpacity style={s.demoBtn} onPress={handleDemoLogin} disabled={loading}>
+              <MaterialIcons name="bolt" size={15} color={dark.brand.blue} />
+              <Text style={s.demoBtnText}>Demo Access</Text>
+            </TouchableOpacity>
           </FormSection>
 
           {/* Forgot Password — disabled until reset flow is implemented (fail closed, OWASP A10) */}
@@ -160,6 +189,13 @@ const s = StyleSheet.create({
     marginBottom: 14,
   },
   btnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  demoBtn: {
+    borderWidth: 1, borderColor: dark.brand.blue, borderRadius: 8,
+    height: 44, width: '100%',
+    justifyContent: 'center', alignItems: 'center',
+    flexDirection: 'row', gap: 6, marginBottom: 14,
+  },
+  demoBtnText: { color: dark.brand.blue, fontWeight: '600', fontSize: 14 },
   forgot: { color: dark.ink.muted, fontSize: 13, marginBottom: 20 },
   popia: {
     fontSize: 10, color: dark.ink.muted, textAlign: 'center',

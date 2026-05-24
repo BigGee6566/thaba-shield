@@ -23,7 +23,7 @@ export default function Dashboard() {
   const modules = [
     {
       key: 'secure_univio',
-      title: 'Secure Univio',
+      title: 'Document Scanner',
       headerColor: dark.brand.blue,
       route: '/(console)/secure-univio',
     },

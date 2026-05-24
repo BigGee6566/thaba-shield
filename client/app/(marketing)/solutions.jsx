@@ -8,7 +8,7 @@ const SOLUTIONS = [
     color: dark.brand.blue,
     icon: 'fingerprint',
     layer: 'Layer 1',
-    title: 'Secure Univio',
+    title: 'Document Scanner',
     tagline: 'Identity & Document Integrity',
     features: [
       'SHA-256 hash-based provenance verification',
@@ -66,7 +66,7 @@ export default function Solutions() {
         style={s.banner}
         resizeMode="cover"
         accessible={true}
-        accessibilityLabel="Three specialised security layers — Secure Univio, API Anomaly Detection, and SafeCharge"
+        accessibilityLabel="Three specialised security layers — Document Scanner, API Anomaly Detection, and SafeCharge"
       />
 
       {SOLUTIONS.map((sol) => (

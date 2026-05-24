@@ -85,7 +85,7 @@ export default function UploadPortal({ onUpload }) {
         {lastFile && !busy && !error && (
           <View style={s.successRow}>
             <MaterialIcons name="check-circle" size={14} color={dark.status?.green || '#2FAE5A'} />
-            <Text style={s.successText}>{lastFile.name} ({formatBytes(lastFile.size)})</Text>
+            <Text style={s.successText}>Scanned successfully — {lastFile.name}</Text>
           </View>
         )}
         {error && (
@@ -146,7 +146,7 @@ export default function UploadPortal({ onUpload }) {
       {lastFile && !busy && !error && (
         <View style={s.successRow}>
           <MaterialIcons name="check-circle" size={14} color={dark.status?.green || '#2FAE5A'} />
-          <Text style={s.successText}>{lastFile.name} ({formatBytes(lastFile.size)})</Text>
+          <Text style={s.successText}>Scanned successfully — {lastFile.name}</Text>
         </View>
       )}
       {error && (

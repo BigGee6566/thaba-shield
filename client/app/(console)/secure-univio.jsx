@@ -74,7 +74,7 @@ export default function SecureUnivio() {
       <View style={s.section}>
         <Text style={s.cardTitle}>Recent Events</Text>
         {events.length === 0 && !evLoading && (
-          <Text style={s.empty}>No Secure Univio events yet</Text>
+          <Text style={s.empty}>No Document Scanner events yet</Text>
         )}
         {events.map((ev) => (
           <IncidentRow key={ev.event_id} event={ev} />

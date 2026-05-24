@@ -7,7 +7,7 @@ import ShieldMark from '../../components/ShieldMark';
 const LAYERS = [
   {
     icon: 'fingerprint',
-    title: 'Secure Univio',
+    title: 'Document Scanner',
     subtitle: 'Layer 1 — Identity & Document Integrity',
     body: 'Hash-based provenance verification identifies forged or tampered credentials before they reach your systems.',
     color: dark.brand.blue,

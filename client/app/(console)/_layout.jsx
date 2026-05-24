@@ -10,7 +10,7 @@ import TabStrip from '../../components/TabStrip';
 
 const TABS = [
   { key: 'dashboard',     label: 'Dashboard' },
-  { key: 'secure-univio', label: 'Secure Univio' },
+  { key: 'secure-univio', label: 'Document Scanner' },
   { key: 'api-anomaly',   label: 'API Anomaly' },
   { key: 'safecharge',    label: 'SafeCharge' },
   { key: 'audit',         label: 'Audit',  adminOnly: true },

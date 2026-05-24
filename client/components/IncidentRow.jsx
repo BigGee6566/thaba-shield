@@ -11,7 +11,7 @@ function relativeTime(isoString) {
 }
 
 const MODULE_LABELS = {
-  secure_univio: 'Identity',
+  secure_univio: 'Document',
   api_anomaly:   'API',
   safecharge:    'SafeCharge',
 };
