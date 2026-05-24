@@ -32,7 +32,11 @@ async def seed_users() -> None:
                 await db.execute(
                     update(User)
                     .where(User.email == email)
-                    .values(hashed_password=hash_password(password))
+                    .values(
+                        hashed_password=hash_password(password),
+                        failed_attempts=0,
+                        locked_until=None,
+                    )
                 )
                 print(f"[seed] Synced password for {role} account: {email}")
         await db.commit()
