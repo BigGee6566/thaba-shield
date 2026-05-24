@@ -15,7 +15,7 @@ export default function TopBar({ title }) {
     try { await authApi.logout(); } catch {}
     clearAuth();
     await clearTokens();
-    router.replace('/(auth)/login');
+    router.replace('/(marketing)/');
   }
 
   return (

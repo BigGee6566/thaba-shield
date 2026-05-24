@@ -63,13 +63,13 @@ export default function MarketingLayout() {
           })}
         </ScrollView>
 
-        {/* Sign In CTA */}
+        {/* Dashboard CTA */}
         <TouchableOpacity
           style={s.signInBtn}
-          onPress={() => router.push('/(auth)/login')}
+          onPress={() => router.push('/(console)/dashboard')}
           activeOpacity={0.85}
         >
-          <Text style={s.signInText}>Sign In</Text>
+          <Text style={s.signInText}>Dashboard</Text>
         </TouchableOpacity>
 
       </View>

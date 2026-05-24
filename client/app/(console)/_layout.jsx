@@ -19,11 +19,10 @@ export default function ConsoleLayout() {
   const segments = useSegments();
   const { user, accessToken, isAuthenticated, clearAuth } = useAuthStore();
 
-  // Redirect to login if not authenticated. Root _layout.jsx completes hydration
-  // before this layout renders, so isAuthenticated is already settled on mount.
+  // Redirect to landing page if auth is somehow lost.
   useEffect(() => {
     if (!isAuthenticated) {
-      router.replace('/(auth)/login');
+      router.replace('/(marketing)/');
     }
   }, [isAuthenticated]);
 

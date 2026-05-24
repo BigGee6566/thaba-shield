@@ -40,7 +40,7 @@ export function useAuth() {
     try { await authApi.logout(); } catch {}
     clearAuth();
     await clearTokens();
-    router.replace('/(auth)/login');
+    router.replace('/(marketing)/');
   }
 
   // Hydrate on mount (handled in root _layout, but defensive here too)
