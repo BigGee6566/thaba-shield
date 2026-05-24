@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity,
   StyleSheet, KeyboardAvoidingView, Platform, ScrollView, ActivityIndicator,
@@ -47,6 +47,15 @@ export default function Login() {
     }
   }
 
+  // On web: wraps inputs in <form> so password managers detect the login form.
+  const FormSection = ({ children }) =>
+    Platform.OS === 'web'
+      ? React.createElement('form', {
+          onSubmit: (e) => { e.preventDefault(); handleLogin(); },
+          style: { width: '100%' },
+        }, children)
+      : <View style={{ width: '100%' }}>{children}</View>;
+
   return (
     <KeyboardAvoidingView
       style={s.root}
@@ -64,41 +73,46 @@ export default function Login() {
 
           <Text style={s.heading}>Login</Text>
 
-          <View style={s.field}>
-            <MaterialIcons name="person" size={20} color={dark.ink.muted} style={s.icon} />
-            <TextInput
-              style={s.input}
-              placeholder="Username"
-              placeholderTextColor={dark.ink.muted}
-              autoCapitalize="none"
-              keyboardType="email-address"
-              value={email}
-              onChangeText={setEmail}
-              autoComplete="email"
-            />
-          </View>
+          <FormSection>
+            <View style={s.field}>
+              <MaterialIcons name="person" size={20} color={dark.ink.muted} style={s.icon} />
+              <TextInput
+                nativeID="email"
+                style={s.input}
+                placeholder="Username"
+                placeholderTextColor={dark.ink.muted}
+                autoCapitalize="none"
+                keyboardType="email-address"
+                value={email}
+                onChangeText={setEmail}
+                autoComplete="email"
+              />
+            </View>
 
-          <View style={s.field}>
-            <MaterialIcons name="lock" size={20} color={dark.ink.muted} style={s.icon} />
-            <TextInput
-              style={s.input}
-              placeholder="Password"
-              placeholderTextColor={dark.ink.muted}
-              secureTextEntry
-              value={password}
-              onChangeText={setPassword}
-              onSubmitEditing={handleLogin}
-            />
-          </View>
+            <View style={s.field}>
+              <MaterialIcons name="lock" size={20} color={dark.ink.muted} style={s.icon} />
+              <TextInput
+                nativeID="password"
+                style={s.input}
+                placeholder="Password"
+                placeholderTextColor={dark.ink.muted}
+                secureTextEntry
+                value={password}
+                onChangeText={setPassword}
+                onSubmitEditing={handleLogin}
+                autoComplete="current-password"
+              />
+            </View>
 
-          {error ? <Text style={s.error}>{error}</Text> : null}
+            {error ? <Text style={s.error}>{error}</Text> : null}
 
-          <TouchableOpacity style={s.btn} onPress={handleLogin} disabled={loading}>
-            {loading
-              ? <ActivityIndicator color="#fff" />
-              : <Text style={s.btnText}>Sign In</Text>
-            }
-          </TouchableOpacity>
+            <TouchableOpacity style={s.btn} onPress={handleLogin} disabled={loading}>
+              {loading
+                ? <ActivityIndicator color="#fff" />
+                : <Text style={s.btnText}>Sign In</Text>
+              }
+            </TouchableOpacity>
+          </FormSection>
 
           {/* Forgot Password — disabled until reset flow is implemented (fail closed, OWASP A10) */}
           <Text style={s.forgot} onPress={() => {}}>Forgot Password?</Text>
