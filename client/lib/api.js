@@ -15,12 +15,11 @@ export const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
-// Attach Bearer token from Zustand store
+// Attach Bearer token from Zustand store (skip demo sentinel)
 api.interceptors.request.use((config) => {
-  // Lazy-import to avoid circular deps
   const { useAuthStore } = require('../stores/authStore');
   const token = useAuthStore.getState().accessToken;
-  if (token) {
+  if (token && token !== 'demo') {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
@@ -55,8 +54,9 @@ api.interceptors.response.use(
       const { setTokens } = require('./tokens');
       const { refreshToken } = useAuthStore.getState();
 
-      // No refresh token means we're on the login page — pass the 401 through.
-      if (!refreshToken) {
+      // No real refresh token (login page or demo mode) — pass the 401 through
+      // without clearing auth, so demo mode stays on the dashboard.
+      if (!refreshToken || refreshToken === 'demo') {
         _refreshing = false;
         return Promise.reject(error);
       }
