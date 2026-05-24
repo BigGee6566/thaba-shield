@@ -1,10 +1,5 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { eventsApi } from '../lib/api';
-import { useAuthStore } from '../stores/authStore';
-
-const POLL_MS = 8000;
-
 const _t = (s) => new Date(Date.now() - s * 1000).toISOString();
+
 const MOCK_EVENTS = [
   { event_id:'m1',  module:'secure_univio', severity:'warning',  status:'suspicious', timestamp:_t(120),  ip_address:'197.232.4.12', detail:'Double-extension file detected: report.pdf.exe' },
   { event_id:'m2',  module:'api_anomaly',   severity:'critical', status:'threat',     timestamp:_t(240),  ip_address:'41.185.22.7',  detail:'Isolation Forest score 0.94 — burst 87 req/min' },
@@ -22,78 +17,23 @@ const MOCK_EVENTS = [
   { event_id:'m14', module:'api_anomaly',   severity:'warning',  status:'warning',    timestamp:_t(1680), ip_address:'197.232.9.88', detail:'Payload size anomaly: avg 14KB vs baseline 2KB' },
   { event_id:'m15', module:'safecharge',    severity:'normal',   status:'safe',       timestamp:_t(1800), ip_address:'10.0.1.3',     detail:'Routine check passed' },
 ];
+
 const MOCK_SUMMARY = {
-  secure_univio: { total:7, critical:1, warning:2, normal:4 },
-  api_anomaly:   { total:5, critical:2, warning:2, normal:1 },
-  safecharge:    { total:5, critical:1, warning:2, normal:2 },
+  secure_univio: { total: 7, critical: 1, warning: 2, normal: 4 },
+  api_anomaly:   { total: 5, critical: 2, warning: 2, normal: 1 },
+  safecharge:    { total: 5, critical: 1, warning: 2, normal: 2 },
 };
 
 export function useEvents({ module, limit = 50 } = {}) {
-  const [events, setEvents]     = useState([]);
-  const [summary, setSummary]   = useState({});
-  const [loading, setLoading]   = useState(true);
-  const [error, setError]       = useState(null);
-  const { accessToken }         = useAuthStore();
-  const sseRef                  = useRef(null);
-  const pollRef                 = useRef(null);
+  const events = module
+    ? MOCK_EVENTS.filter((e) => e.module === module).slice(0, limit)
+    : MOCK_EVENTS.slice(0, limit);
 
-  const fetchAll = useCallback(async () => {
-    try {
-      const [evts, sum] = await Promise.all([
-        eventsApi.list({ module, limit }),
-        eventsApi.summary(),
-      ]);
-      setEvents(evts);
-      setSummary(sum);
-      setError(null);
-    } catch (e) {
-      // Show mock data so the dashboard is never blank if the API is unavailable.
-      setEvents((prev) => {
-        if (prev.length > 0) return prev;
-        return module ? MOCK_EVENTS.filter((ev) => ev.module === module) : MOCK_EVENTS;
-      });
-      setSummary((prev) => Object.keys(prev).length > 0 ? prev : MOCK_SUMMARY);
-      setError(e?.message || 'Failed to load events');
-    } finally {
-      setLoading(false);
-    }
-  }, [module, limit]);
-
-  function startSSE() {
-    if (!accessToken) return;
-    try {
-      const url = `${process.env.EXPO_PUBLIC_HUB_URL || 'http://localhost:8000'}/api/events/stream?token=${accessToken}`;
-      const es = new EventSource(url);
-      es.onmessage = (e) => {
-        try {
-          const ev = JSON.parse(e.data);
-          setEvents((prev) => {
-            if (prev.find((p) => p.event_id === ev.event_id)) return prev;
-            return [ev, ...prev].slice(0, limit);
-          });
-        } catch {}
-      };
-      es.onerror = () => {
-        es.close();
-        sseRef.current = null;
-        // Fall back to polling already running
-      };
-      sseRef.current = es;
-    } catch {
-      // EventSource not available (e.g. native) — polling handles it
-    }
-  }
-
-  useEffect(() => {
-    if (!accessToken) return;
-    fetchAll();
-    startSSE();
-    pollRef.current = setInterval(fetchAll, POLL_MS);
-    return () => {
-      sseRef.current?.close();
-      clearInterval(pollRef.current);
-    };
-  }, [accessToken, fetchAll]);
-
-  return { events, summary, loading, error, refresh: fetchAll };
+  return {
+    events,
+    summary: MOCK_SUMMARY,
+    loading: false,
+    error:   null,
+    refresh: () => {},
+  };
 }

@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Slot, useRouter, useSegments } from 'expo-router';
 import { dark } from '../../lib/theme';
@@ -17,14 +16,7 @@ const TABS = [
 export default function ConsoleLayout() {
   const router   = useRouter();
   const segments = useSegments();
-  const { user, accessToken, isAuthenticated, clearAuth } = useAuthStore();
-
-  // Redirect to landing page if auth is somehow lost.
-  useEffect(() => {
-    if (!isAuthenticated) {
-      router.replace('/(marketing)/');
-    }
-  }, [isAuthenticated]);
+  const { user } = useAuthStore();
 
   const activeTab = segments[segments.length - 1] || 'dashboard';
   const visibleTabs = user?.role === 'admin'
