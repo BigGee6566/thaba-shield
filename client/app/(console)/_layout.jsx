@@ -1,10 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Slot, useRouter, useSegments } from 'expo-router';
 import { dark } from '../../lib/theme';
 import { useAuthStore } from '../../stores/authStore';
-import { authApi } from '../../lib/api';
-import { getTokens, saveTokens } from '../../lib/tokens';
 import TopBar from '../../components/TopBar';
 import TabStrip from '../../components/TabStrip';
 
@@ -19,35 +17,12 @@ const TABS = [
 export default function ConsoleLayout() {
   const router   = useRouter();
   const segments = useSegments();
-  const { user, accessToken, isAuthenticated, setAuth, updateTokens, clearAuth } = useAuthStore();
-  const hydrated = useRef(false);
+  const { user, accessToken, isAuthenticated, clearAuth } = useAuthStore();
 
-  // Auth guard: hydrate from secure store on first mount
+  // Redirect to login if not authenticated. Root _layout.jsx completes hydration
+  // before this layout renders, so isAuthenticated is already settled on mount.
   useEffect(() => {
-    if (hydrated.current) return;
-    hydrated.current = true;
-
-    (async () => {
-      if (isAuthenticated) return;
-      try {
-        const { access, refresh } = await getTokens();
-        if (!access || !refresh) throw new Error('no tokens');
-        // Refresh immediately to validate
-        const tokens = await authApi.refresh(refresh);
-        await saveTokens(tokens.access_token, tokens.refresh_token);
-        updateTokens(tokens.access_token, tokens.refresh_token);
-        const me = await authApi.me();
-        setAuth(me, tokens.access_token, tokens.refresh_token);
-      } catch {
-        clearAuth();
-        router.replace('/(auth)/login');
-      }
-    })();
-  }, []);
-
-  // Redirect unauthenticated users
-  useEffect(() => {
-    if (!isAuthenticated && hydrated.current) {
+    if (!isAuthenticated) {
       router.replace('/(auth)/login');
     }
   }, [isAuthenticated]);
