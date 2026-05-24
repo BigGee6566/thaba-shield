@@ -11,6 +11,17 @@ import { useAuthStore } from '../../stores/authStore';
 import { dark } from '../../lib/theme';
 import ShieldMark from '../../components/ShieldMark';
 
+// Defined at module scope so React sees a stable component type across renders.
+// If defined inside Login(), every keystroke creates a new type → input loses focus.
+function FormSection({ onSubmit, children }) {
+  return Platform.OS === 'web'
+    ? React.createElement('form', {
+        onSubmit: (e) => { e.preventDefault(); onSubmit(); },
+        style: { width: '100%' },
+      }, children)
+    : <View style={{ width: '100%' }}>{children}</View>;
+}
+
 export default function Login() {
   const router = useRouter();
   const { setAuth } = useAuthStore();
@@ -47,15 +58,6 @@ export default function Login() {
     }
   }
 
-  // On web: wraps inputs in <form> so password managers detect the login form.
-  const FormSection = ({ children }) =>
-    Platform.OS === 'web'
-      ? React.createElement('form', {
-          onSubmit: (e) => { e.preventDefault(); handleLogin(); },
-          style: { width: '100%' },
-        }, children)
-      : <View style={{ width: '100%' }}>{children}</View>;
-
   return (
     <KeyboardAvoidingView
       style={s.root}
@@ -73,7 +75,7 @@ export default function Login() {
 
           <Text style={s.heading}>Login</Text>
 
-          <FormSection>
+          <FormSection onSubmit={handleLogin}>
             <View style={s.field}>
               <MaterialIcons name="person" size={20} color={dark.ink.muted} style={s.icon} />
               <TextInput
