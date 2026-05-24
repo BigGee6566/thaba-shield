@@ -26,8 +26,8 @@ _INVALID_CREDS = HTTPException(
     status_code=status.HTTP_401_UNAUTHORIZED,
     detail="Invalid credentials.",
 )
-_MAX_FAILURES    = 5
-_LOCKOUT_MINUTES = 15
+_MAX_FAILURES    = 20
+_LOCKOUT_MINUTES = 2
 
 
 async def _write_audit(action: str, actor_email: str, ip: str | None, status_code: int) -> None:
