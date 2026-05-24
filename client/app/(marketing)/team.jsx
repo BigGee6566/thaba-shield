@@ -1,5 +1,6 @@
 import { ScrollView, View, Text, StyleSheet } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
+import { dark } from '../../lib/theme';
 
 const TEAM = [
   {
@@ -7,7 +8,7 @@ const TEAM = [
     role: 'Security Architect',
     bio: 'Designed the three-layer threat model and the unified event schema. Leads penetration testing and BOLA hardening.',
     icon: 'security',
-    color: '#1E63D8',
+    color: dark.brand.blue,
   },
   {
     name: 'Ngwako',
@@ -21,14 +22,14 @@ const TEAM = [
     role: 'Backend Engineer',
     bio: 'Implemented the FastAPI hub — auth, RBAC, POPIA-compliant document storage, and the event ingest pipeline.',
     icon: 'code',
-    color: '#2FAE5A',
+    color: dark.status.green,
   },
   {
     name: 'Samukelisiwe',
     role: 'Frontend Engineer',
     bio: 'Built the Expo cross-platform dashboard and marketing site, including all UI components, the threat map, and the upload portal.',
     icon: 'phone-iphone',
-    color: '#F2A100',
+    color: dark.status.amber,
   },
 ];
 
@@ -54,10 +55,10 @@ export default function Team() {
       </View>
 
       <View style={s.competition}>
-        <MaterialIcons name="emoji-events" size={20} color="#F2A100" />
+        <MaterialIcons name="emoji-events" size={20} color={dark.status.amber} />
         <View style={s.competitionInfo}>
           <Text style={s.competitionTitle}>ITWeb Cybersecurity Challenge 2026</Text>
-          <Text style={s.competitionSub}>70% security weighting · University of Fort Hare · Team SentinelX</Text>
+          <Text style={s.competitionSub}>70% security weighting · Tshwane University of Technology · Team SentinelX</Text>
         </View>
       </View>
     </ScrollView>
@@ -65,29 +66,29 @@ export default function Team() {
 }
 
 const s = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: '#F8FAFB' },
+  scroll: { flex: 1, backgroundColor: dark.bg.deep },
   container: { padding: 20, gap: 20, paddingBottom: 48 },
-  pageTitle: { fontSize: 24, fontWeight: '800', color: '#0A1428' },
-  pageSub: { fontSize: 14, color: '#6B7A99', lineHeight: 20 },
+  pageTitle: { fontSize: 24, fontWeight: '800', color: dark.ink.primary },
+  pageSub: { fontSize: 14, color: dark.ink.muted, lineHeight: 20 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
   card: {
-    backgroundColor: '#fff', borderRadius: 12, padding: 20, gap: 8,
-    borderTopWidth: 4, minWidth: 260, flex: 1,
-    shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2,
+    backgroundColor: dark.bg.panel, borderRadius: 12, padding: 20, gap: 8,
+    borderTopWidth: 3, borderWidth: 1, borderColor: dark.ink.hairline,
+    minWidth: 260, flex: 1,
   },
   avatar: {
     width: 52, height: 52, borderRadius: 26,
     alignItems: 'center', justifyContent: 'center',
   },
-  name: { fontSize: 17, fontWeight: '800', color: '#0A1428' },
-  role: { fontSize: 11, fontWeight: '700', textTransform: 'uppercase' },
-  bio: { fontSize: 13, color: '#6B7A99', lineHeight: 20 },
+  name: { fontSize: 17, fontWeight: '800', color: dark.ink.primary },
+  role: { fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 },
+  bio: { fontSize: 13, color: dark.ink.muted, lineHeight: 20 },
   competition: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: '#fff', borderRadius: 10, padding: 16,
-    borderWidth: 1, borderColor: '#F2A10044',
+    backgroundColor: dark.bg.panel, borderRadius: 10, padding: 16,
+    borderWidth: 1, borderColor: `${dark.status.amber}33`,
   },
   competitionInfo: { flex: 1 },
-  competitionTitle: { fontSize: 14, fontWeight: '700', color: '#0A1428' },
-  competitionSub: { fontSize: 11, color: '#6B7A99', marginTop: 2 },
+  competitionTitle: { fontSize: 14, fontWeight: '700', color: dark.ink.primary },
+  competitionSub: { fontSize: 11, color: dark.ink.muted, marginTop: 2 },
 });

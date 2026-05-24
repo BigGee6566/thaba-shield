@@ -1,11 +1,11 @@
-import { ScrollView, View, Text, StyleSheet } from 'react-native';
+import { ScrollView, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { TouchableOpacity } from 'react-native';
+import { dark } from '../../lib/theme';
 
 const SOLUTIONS = [
   {
-    color: '#1E63D8',
+    color: dark.brand.blue,
     icon: 'fingerprint',
     layer: 'Layer 1',
     title: 'Secure Univio',
@@ -35,7 +35,7 @@ const SOLUTIONS = [
     disclaimer: 'Statistical anomaly detection — not a signature IDS',
   },
   {
-    color: '#2FAE5A',
+    color: dark.status.green,
     icon: 'ev-station',
     layer: 'Layer 3',
     title: 'SafeCharge',
@@ -85,15 +85,15 @@ export default function Solutions() {
         </View>
       ))}
 
-      {/* POPIA notice */}
       <View style={s.popia}>
-        <MaterialIcons name="lock" size={16} color="#1E63D8" />
+        <MaterialIcons name="lock" size={16} color={dark.brand.blue} />
         <Text style={s.popiaText}>
           Your uploaded documents are analysed for security threats. Only file metadata and hash are stored. Files are purged after 30 days.
         </Text>
       </View>
 
       <TouchableOpacity style={s.cta} onPress={() => router.push('/(auth)/login')}>
+        <MaterialIcons name="lock-open" size={16} color="#fff" />
         <Text style={s.ctaText}>Access the Dashboard</Text>
       </TouchableOpacity>
     </ScrollView>
@@ -101,33 +101,34 @@ export default function Solutions() {
 }
 
 const s = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: '#F8FAFB' },
+  scroll: { flex: 1, backgroundColor: dark.bg.deep },
   container: { padding: 20, gap: 16, paddingBottom: 48 },
-  pageTitle: { fontSize: 24, fontWeight: '800', color: '#0A1428' },
-  pageSub: { fontSize: 14, color: '#6B7A99', lineHeight: 20 },
+  pageTitle: { fontSize: 24, fontWeight: '800', color: dark.ink.primary },
+  pageSub: { fontSize: 14, color: dark.ink.muted, lineHeight: 20 },
   card: {
-    backgroundColor: '#fff', borderRadius: 12, padding: 20, gap: 10,
-    borderTopWidth: 4,
-    shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2,
+    backgroundColor: dark.bg.panel, borderRadius: 12, padding: 20, gap: 10,
+    borderTopWidth: 3, borderWidth: 1, borderColor: dark.ink.hairline,
   },
   cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   layerBadge: { borderRadius: 4, paddingHorizontal: 8, paddingVertical: 3 },
   layerText: { color: '#fff', fontSize: 10, fontWeight: '700' },
-  title: { fontSize: 18, fontWeight: '800', color: '#0A1428' },
-  tagline: { fontSize: 11, color: '#9AAAC0', fontWeight: '600', textTransform: 'uppercase' },
+  title: { fontSize: 18, fontWeight: '800', color: dark.ink.primary },
+  tagline: { fontSize: 11, color: dark.ink.muted, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.4 },
   features: { gap: 7 },
   featureRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 7 },
-  featureText: { flex: 1, fontSize: 13, color: '#6B7A99', lineHeight: 18 },
-  disclaimerBox: { backgroundColor: '#F5F7FA', borderRadius: 6, padding: 8 },
-  disclaimerText: { fontSize: 10, color: '#9AAAC0', fontStyle: 'italic' },
+  featureText: { flex: 1, fontSize: 13, color: dark.ink.muted, lineHeight: 18 },
+  disclaimerBox: { backgroundColor: dark.bg.elev, borderRadius: 6, padding: 8 },
+  disclaimerText: { fontSize: 10, color: dark.ink.muted, fontStyle: 'italic' },
   popia: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 8,
-    backgroundColor: '#EEF3FB', borderRadius: 8, padding: 12,
+    backgroundColor: dark.bg.panel, borderRadius: 8, padding: 12,
+    borderWidth: 1, borderColor: dark.ink.hairline,
   },
-  popiaText: { flex: 1, fontSize: 11, color: '#6B7A99', lineHeight: 16 },
+  popiaText: { flex: 1, fontSize: 11, color: dark.ink.muted, lineHeight: 16 },
   cta: {
-    backgroundColor: '#1E63D8', borderRadius: 8,
+    backgroundColor: dark.brand.red, borderRadius: 8,
     paddingVertical: 14, alignItems: 'center',
+    flexDirection: 'row', justifyContent: 'center', gap: 8,
   },
   ctaText: { color: '#fff', fontWeight: '700', fontSize: 15 },
 });

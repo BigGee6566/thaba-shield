@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ScrollView, View, Text, TextInput, TouchableOpacity, StyleSheet, Linking } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
+import { dark } from '../../lib/theme';
 
 export default function Contact() {
   const [name, setName]       = useState('');
@@ -30,7 +31,7 @@ export default function Contact() {
 
       {sent ? (
         <View style={s.successBox}>
-          <MaterialIcons name="check-circle" size={32} color="#2FAE5A" />
+          <MaterialIcons name="check-circle" size={36} color={dark.status.green} />
           <Text style={s.successTitle}>Mail Client Opened</Text>
           <Text style={s.successSub}>Complete and send the message in your mail app.</Text>
         </View>
@@ -40,7 +41,7 @@ export default function Contact() {
             <Text style={s.label}>Name</Text>
             <TextInput
               style={s.input} value={name} onChangeText={setName}
-              placeholder="Your name" placeholderTextColor="#9AAAC0"
+              placeholder="Your name" placeholderTextColor={dark.ink.muted}
               autoComplete="name"
             />
           </View>
@@ -48,7 +49,7 @@ export default function Contact() {
             <Text style={s.label}>Email</Text>
             <TextInput
               style={s.input} value={email} onChangeText={setEmail}
-              placeholder="your@email.com" placeholderTextColor="#9AAAC0"
+              placeholder="your@email.com" placeholderTextColor={dark.ink.muted}
               keyboardType="email-address" autoCapitalize="none" autoComplete="email"
             />
           </View>
@@ -56,13 +57,13 @@ export default function Contact() {
             <Text style={s.label}>Message</Text>
             <TextInput
               style={[s.input, s.textarea]} value={message} onChangeText={setMessage}
-              placeholder="Your message…" placeholderTextColor="#9AAAC0"
+              placeholder="Your message…" placeholderTextColor={dark.ink.muted}
               multiline numberOfLines={5} textAlignVertical="top"
             />
           </View>
           {error && (
             <View style={s.errorRow}>
-              <MaterialIcons name="error" size={14} color="#D7263D" />
+              <MaterialIcons name="error" size={14} color={dark.status.red} />
               <Text style={s.errorText}>{error}</Text>
             </View>
           )}
@@ -74,12 +75,12 @@ export default function Contact() {
 
       <View style={s.info}>
         {[
-          { icon: 'email', text: 'sentinelx@ufh.ac.za' },
+          { icon: 'email',  text: 'sentinelx@ufh.ac.za' },
           { icon: 'school', text: 'University of Fort Hare, Alice, Eastern Cape' },
-          { icon: 'group', text: 'Team SentinelX — IFS313E 2026' },
+          { icon: 'group',  text: 'Team SentinelX — IFS313E 2026' },
         ].map((item) => (
           <View key={item.text} style={s.infoRow}>
-            <MaterialIcons name={item.icon} size={16} color="#1E63D8" />
+            <MaterialIcons name={item.icon} size={16} color={dark.brand.blue} />
             <Text style={s.infoText}>{item.text}</Text>
           </View>
         ))}
@@ -89,33 +90,40 @@ export default function Contact() {
 }
 
 const s = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: '#F8FAFB' },
+  scroll: { flex: 1, backgroundColor: dark.bg.deep },
   container: { padding: 20, gap: 20, paddingBottom: 48 },
-  pageTitle: { fontSize: 24, fontWeight: '800', color: '#0A1428' },
-  pageSub: { fontSize: 14, color: '#6B7A99', lineHeight: 20 },
+  pageTitle: { fontSize: 24, fontWeight: '800', color: dark.ink.primary },
+  pageSub: { fontSize: 14, color: dark.ink.muted, lineHeight: 20 },
   form: {
-    backgroundColor: '#fff', borderRadius: 12, padding: 20, gap: 14,
-    shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2,
+    backgroundColor: dark.bg.panel, borderRadius: 12, padding: 20, gap: 14,
+    borderWidth: 1, borderColor: dark.ink.hairline,
   },
   field: { gap: 6 },
-  label: { fontSize: 12, fontWeight: '600', color: '#0A1428' },
+  label: { fontSize: 12, fontWeight: '600', color: dark.ink.primary },
   input: {
-    borderWidth: 1, borderColor: '#E5EAF0', borderRadius: 8,
+    borderWidth: 1, borderColor: dark.ink.hairline, borderRadius: 8,
     paddingHorizontal: 14, paddingVertical: 10,
-    fontSize: 13, color: '#0A1428', backgroundColor: '#FAFBFF',
+    fontSize: 13, color: dark.ink.primary, backgroundColor: dark.bg.elev,
   },
   textarea: { height: 100 },
   errorRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  errorText: { color: '#D7263D', fontSize: 12 },
-  submitBtn: { backgroundColor: '#1E63D8', borderRadius: 8, paddingVertical: 13, alignItems: 'center' },
+  errorText: { color: dark.status.red, fontSize: 12 },
+  submitBtn: {
+    backgroundColor: dark.brand.red, borderRadius: 8,
+    paddingVertical: 13, alignItems: 'center',
+  },
   submitText: { color: '#fff', fontWeight: '700', fontSize: 14 },
-  successBox: { alignItems: 'center', gap: 10, padding: 32, backgroundColor: '#fff', borderRadius: 12 },
-  successTitle: { fontSize: 18, fontWeight: '700', color: '#0A1428' },
-  successSub: { fontSize: 13, color: '#6B7A99', textAlign: 'center' },
+  successBox: {
+    alignItems: 'center', gap: 10, padding: 32,
+    backgroundColor: dark.bg.panel, borderRadius: 12,
+    borderWidth: 1, borderColor: dark.ink.hairline,
+  },
+  successTitle: { fontSize: 18, fontWeight: '700', color: dark.ink.primary },
+  successSub: { fontSize: 13, color: dark.ink.muted, textAlign: 'center' },
   info: {
-    backgroundColor: '#fff', borderRadius: 12, padding: 16, gap: 12,
-    shadowColor: '#000', shadowOpacity: 0.04, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 1,
+    backgroundColor: dark.bg.panel, borderRadius: 12, padding: 16, gap: 12,
+    borderWidth: 1, borderColor: dark.ink.hairline,
   },
   infoRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  infoText: { fontSize: 13, color: '#6B7A99' },
+  infoText: { fontSize: 13, color: dark.ink.muted },
 });
