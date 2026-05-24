@@ -74,8 +74,12 @@ export default function Login() {
       const status = err?.response?.status;
       if (status === 429) {
         setError('Account temporarily locked. Too many failed attempts. Please try again later.');
+      } else if (status === 401) {
+        setError('Demo: wrong password or account locked (401). Redeploy Railway hub to reset.');
+      } else if (status) {
+        setError(`Demo login failed: server returned ${status}.`);
       } else {
-        setError('Demo login failed. Check Railway deployment is running.');
+        setError('Demo login failed: no response — hub may be down or CORS blocked.');
       }
     } finally {
       setLoading(false);
