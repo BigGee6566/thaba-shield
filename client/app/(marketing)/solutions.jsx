@@ -1,4 +1,7 @@
-import { ScrollView, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { ScrollView, View, Text, TouchableOpacity, StyleSheet, Image, Platform } from 'react-native';
+
+const banner1x = require('../../assets/thabashield_solutions_banner.png');
+const banner2x = require('../../assets/thabashield_banner.png');
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { dark } from '../../lib/theme';
@@ -60,6 +63,17 @@ export default function Solutions() {
       <Text style={s.pageSub}>
         Three specialised security layers, unified into a single operational view.
       </Text>
+
+      {Platform.OS === 'web' ? (
+        <img
+          src={banner1x}
+          srcSet={`${banner1x} 1x, ${banner2x} 2x`}
+          alt="Three specialised security layers — Secure Univio, API Anomaly Detection, and SafeCharge — converging into a single unified operational view"
+          style={{ width: '100%', borderRadius: 12, marginTop: 16, marginBottom: 8 }}
+        />
+      ) : (
+        <Image source={banner1x} style={s.banner} resizeMode="cover" />
+      )}
 
       {SOLUTIONS.map((sol) => (
         <View key={sol.title} style={[s.card, { borderTopColor: sol.color }]}>
@@ -131,4 +145,5 @@ const s = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'center', gap: 8,
   },
   ctaText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  banner: { width: '100%', height: 200, borderRadius: 12, marginTop: 16, marginBottom: 8 },
 });

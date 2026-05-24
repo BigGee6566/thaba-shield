@@ -17,7 +17,7 @@ export default function Contact() {
     }
     const subject = encodeURIComponent(`ThabaShield enquiry from ${name}`);
     const body    = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
-    Linking.openURL(`mailto:sentinelx@ufh.ac.za?subject=${subject}&body=${body}`)
+    Linking.openURL(`mailto:sentinelx@tut.ac.za?subject=${subject}&body=${body}`)
       .then(() => setSent(true))
       .catch(() => setError('Could not open mail client.'));
   }
@@ -75,8 +75,8 @@ export default function Contact() {
 
       <View style={s.info}>
         {[
-          { icon: 'email',  text: 'sentinelx@ufh.ac.za' },
-          { icon: 'school', text: 'University of Fort Hare, Alice, Eastern Cape' },
+          { icon: 'email',  text: 'sentinelx@tut.ac.za' },
+          { icon: 'school', text: 'Tshwane University of Technology, Pretoria' },
           { icon: 'group',  text: 'Team SentinelX — IFS313E 2026' },
         ].map((item) => (
           <View key={item.text} style={s.infoRow}>
@@ -91,7 +91,7 @@ export default function Contact() {
 
 const s = StyleSheet.create({
   scroll: { flex: 1, backgroundColor: dark.bg.deep },
-  container: { padding: 20, gap: 20, paddingBottom: 48 },
+  container: { padding: 20, gap: 20, paddingBottom: 48, maxWidth: 680, alignSelf: 'center', width: '100%' },
   pageTitle: { fontSize: 24, fontWeight: '800', color: dark.ink.primary },
   pageSub: { fontSize: 14, color: dark.ink.muted, lineHeight: 20 },
   form: {
