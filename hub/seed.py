@@ -14,6 +14,9 @@ async def seed_users() -> None:
         for email, password, role in [
             (settings.ADMIN_EMAIL,           settings.ADMIN_PASSWORD,           "admin"),
             (settings.SERVICE_ACCOUNT_EMAIL, settings.SERVICE_ACCOUNT_PASSWORD, "analyst"),
+            ("asenathi@thabashield.local",   "Asenathi@thaba",                  "analyst"),
+            ("yongama@thabashield.local",    "Yongama@thaba",                   "analyst"),
+            ("lulo.admin@thabashield.local", "Lulo@thaba",                      "admin"),
         ]:
             result = await db.execute(select(User).where(User.email == email))
             existing = result.scalar_one_or_none()
