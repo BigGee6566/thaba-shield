@@ -55,6 +55,12 @@ api.interceptors.response.use(
       const { setTokens } = require('./tokens');
       const { refreshToken } = useAuthStore.getState();
 
+      // No refresh token means we're on the login page — pass the 401 through.
+      if (!refreshToken) {
+        _refreshing = false;
+        return Promise.reject(error);
+      }
+
       const res = await axios.post(`${HUB_URL}/api/auth/refresh`, {
         refresh_token: refreshToken,
       });
