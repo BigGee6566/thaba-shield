@@ -5,55 +5,38 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
-import { authApi } from '../../lib/api';
-import { setTokens } from '../../lib/tokens';
-import { useAuthStore } from '../../stores/authStore';
+import { useAuth } from '../../hooks/useAuth';
 import { dark } from '../../lib/theme';
 import ShieldMark from '../../components/ShieldMark';
 
-const DEMO_EMAIL    = 'admin@thabashield.local';
-const DEMO_PASSWORD = 'Admin@password';
-
 export default function Login() {
   const router = useRouter();
-  const { setAuth } = useAuthStore();
-  const [email,    setEmail]    = useState(DEMO_EMAIL);
-  const [password, setPassword] = useState(DEMO_PASSWORD);
+  const { login } = useAuth();
+  const [email,    setEmail]    = useState('');
+  const [password, setPassword] = useState('');
   const [showPw,   setShowPw]   = useState(false);
   const [loading,  setLoading]  = useState(false);
   const [error,    setError]    = useState('');
 
   async function handleSignIn() {
+    if (!email.trim() || !password) {
+      setError('Email and password are required.');
+      return;
+    }
     setLoading(true);
     setError('');
     try {
-      const res = await authApi.login(email.trim(), password);
-      const { access_token, refresh_token } = res.data;
-      await setTokens({ accessToken: access_token, refreshToken: refresh_token });
-      setAuth({
-        user: { email: email.trim(), role: 'admin', is_active: true },
-        accessToken: access_token,
-        refreshToken: refresh_token,
-      });
+      await login(email.trim(), password);
       router.replace('/(console)/dashboard');
     } catch (err) {
       const s = err?.response?.status;
-      if (s === 429)      setError('Account temporarily locked. Try again in 2 min, or use Demo Mode below.');
+      if (s === 429)      setError('Too many attempts — account temporarily locked. Try again in 2 minutes.');
       else if (s === 401) setError('Incorrect email or password.');
-      else if (s)         setError(`Server error ${s} — check Railway deployment.`);
-      else                setError('Cannot reach server. Use Demo Mode to continue.');
+      else if (s)         setError(err?.response?.data?.detail || `Server error ${s}. Try again.`);
+      else                setError('Cannot reach the server. Check your connection and try again.');
     } finally {
       setLoading(false);
     }
-  }
-
-  function enterDemoMode() {
-    setAuth({
-      user: { email: DEMO_EMAIL, role: 'admin', is_active: true },
-      accessToken: 'demo',
-      refreshToken: 'demo',
-    });
-    router.replace('/(console)/dashboard');
   }
 
   return (
@@ -84,6 +67,7 @@ export default function Login() {
             autoCapitalize="none"
             keyboardType="email-address"
             autoComplete="email"
+            placeholder="you@thabashield.local"
             placeholderTextColor={dark.ink.muted}
             selectionColor={dark.brand.blue}
           />
@@ -101,6 +85,7 @@ export default function Login() {
               autoComplete="current-password"
               placeholderTextColor={dark.ink.muted}
               selectionColor={dark.brand.blue}
+              onSubmitEditing={handleSignIn}
             />
             <TouchableOpacity style={s.eyeBtn} onPress={() => setShowPw((v) => !v)}>
               <MaterialIcons
@@ -113,7 +98,7 @@ export default function Login() {
         </View>
 
         {/* Sign In */}
-        <TouchableOpacity style={s.btn} onPress={handleSignIn} disabled={loading}>
+        <TouchableOpacity style={[s.btn, loading && { opacity: 0.7 }]} onPress={handleSignIn} disabled={loading}>
           {loading
             ? <ActivityIndicator color="#fff" />
             : <>
@@ -123,13 +108,8 @@ export default function Login() {
           }
         </TouchableOpacity>
 
-        {/* Demo bypass — presenter is never stuck if Railway is down */}
-        <TouchableOpacity style={s.demoBtn} onPress={enterDemoMode}>
-          <Text style={s.demoBtnText}>Dashboard (Demo Mode)</Text>
-        </TouchableOpacity>
-
         <Text style={s.footer}>
-          ThabaShield — Cybersecurity Platform · TUT IFS313E · 2026
+          ThabaShield — Cybersecurity Platform · 2026
         </Text>
       </View>
     </View>
@@ -172,7 +152,8 @@ const s = StyleSheet.create({
   eyeBtn: {
     backgroundColor: dark.bg.elev, borderWidth: 1, borderColor: dark.ink.hairline,
     borderTopRightRadius: 8, borderBottomRightRadius: 8,
-    paddingHorizontal: 10, paddingVertical: 10,
+    paddingHorizontal: 12, paddingVertical: 10,
+    minHeight: 44, justifyContent: 'center',
   },
 
   btn: {
@@ -181,13 +162,6 @@ const s = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8,
   },
   btnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
-
-  demoBtn: {
-    paddingVertical: 10, width: '100%', alignItems: 'center',
-    borderWidth: 1, borderColor: dark.ink.hairline,
-    borderRadius: 8, backgroundColor: dark.bg.elev,
-  },
-  demoBtnText: { color: dark.ink.muted, fontSize: 13 },
 
   footer: {
     fontSize: 10, color: dark.ink.muted, textAlign: 'center',

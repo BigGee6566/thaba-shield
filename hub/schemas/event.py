@@ -12,8 +12,9 @@ class LocationSchema(BaseModel):
 
 
 class EventCreate(BaseModel):
+    # NOTE: layer is intentionally NOT accepted as input — it is derived
+    # server-side from `module` (see routers/events.py).
     module: Literal["secure_univio", "api_anomaly", "safecharge"]
-    layer: Literal[1, 2, 3]
     status: Literal[
         "verified", "suspicious", "rejected",
         "normal", "warning", "threat",

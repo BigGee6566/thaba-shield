@@ -26,7 +26,9 @@ export default function IncidentRow({ event, onPress }) {
         </View>
       </View>
       <View style={s.mid}>
-        <Text style={s.title} numberOfLines={2}>{event.title}</Text>
+        <Text style={s.title} numberOfLines={2}>
+          {event.title || event.detail || 'Unknown event'}
+        </Text>
       </View>
       <StatusChip status={event.status} size="sm" />
     </TouchableOpacity>

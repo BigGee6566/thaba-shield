@@ -29,9 +29,10 @@ export default function TabStrip({ tabs, active, onSelect }) {
 }
 
 const s = StyleSheet.create({
-  strip: { backgroundColor: dark.bg.panel, maxHeight: 44 },
+  strip: { backgroundColor: dark.bg.panel, maxHeight: 48 },
   content: { flexDirection: 'row', paddingHorizontal: 8 },
-  tab: { paddingHorizontal: 16, paddingVertical: 10, position: 'relative' },
+  // 44px+ touch target on mobile
+  tab: { paddingHorizontal: 16, paddingVertical: 13, position: 'relative', minHeight: 44, justifyContent: 'center' },
   tabActive: {},
   label: { color: dark.ink.muted, fontSize: 13, fontWeight: '500' },
   underline: {

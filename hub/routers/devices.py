@@ -25,10 +25,12 @@ async def register_device(
     request: Request,
     body: DeviceCreate,
     db: AsyncSession = Depends(get_db),
-    admin: User = Depends(require_admin),
+    current_user: User = Depends(require_analyst),
 ):
+    # Analyst-level on purpose: the SafeCharge emulator authenticates with the
+    # seeded analyst service account and must be able to register its devices.
     device = Device(
-        registered_by_id=admin.id,
+        registered_by_id=current_user.id,
         device_name=body.device_name,
         firmware_version=body.firmware_version,
     )
