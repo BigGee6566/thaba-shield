@@ -1,22 +1,11 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
 import { dark } from '../lib/theme';
 import ShieldMark from './ShieldMark';
-import { useAuthStore } from '../stores/authStore';
-import { authApi } from '../lib/api';
-import { clearTokens } from '../lib/tokens';
+import { useAuth } from '../hooks/useAuth';
 
 export default function TopBar({ title }) {
-  const router = useRouter();
-  const { user, clearAuth } = useAuthStore();
-
-  async function handleLogout() {
-    try { await authApi.logout(); } catch {}
-    clearAuth();
-    await clearTokens();
-    router.replace('/(marketing)/');
-  }
+  const { user, logout } = useAuth();
 
   return (
     <View style={s.bar}>
@@ -42,7 +31,7 @@ export default function TopBar({ title }) {
             <Text style={s.email} numberOfLines={1}>{user.email}</Text>
           </>
         )}
-        <TouchableOpacity onPress={handleLogout} style={s.logoutBtn} accessibilityLabel="Logout">
+        <TouchableOpacity onPress={logout} style={s.logoutBtn} accessibilityLabel="Logout">
           <MaterialIcons name="logout" size={20} color={dark.ink.muted} />
         </TouchableOpacity>
       </View>

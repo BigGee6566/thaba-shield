@@ -1,5 +1,5 @@
 import { View, StyleSheet } from 'react-native';
-import { Slot, useRouter, useSegments } from 'expo-router';
+import { Redirect, Slot, useRouter, useSegments } from 'expo-router';
 import { dark } from '../../lib/theme';
 import { useAuthStore } from '../../stores/authStore';
 import TopBar from '../../components/TopBar';
@@ -16,7 +16,12 @@ const TABS = [
 export default function ConsoleLayout() {
   const router   = useRouter();
   const segments = useSegments();
-  const { user } = useAuthStore();
+  const { user, isAuthenticated } = useAuthStore();
+
+  // The console requires a real session — guests go to login
+  if (!isAuthenticated) {
+    return <Redirect href="/(auth)/login" />;
+  }
 
   const activeTab = segments[segments.length - 1] || 'dashboard';
   const visibleTabs = user?.role === 'admin'

@@ -3,7 +3,9 @@
  * - baseURL from EXPO_PUBLIC_HUB_URL env var
  * - Bearer token attachment on every request
  * - Automatic refresh on 401, with one retry
- * - Redirect to login on second 401 (token unrecoverable)
+ * - Auth cleared on unrecoverable 401 (route guards then redirect to login)
+ *
+ * The typed helpers below return response *data* directly (already unwrapped).
  */
 import axios from 'axios';
 
@@ -15,11 +17,11 @@ export const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
-// Attach Bearer token from Zustand store (skip demo sentinel)
+// Attach Bearer token from Zustand store
 api.interceptors.request.use((config) => {
   const { useAuthStore } = require('../stores/authStore');
   const token = useAuthStore.getState().accessToken;
-  if (token && token !== 'demo') {
+  if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
@@ -54,10 +56,7 @@ api.interceptors.response.use(
       const { setTokens } = require('./tokens');
       const { refreshToken } = useAuthStore.getState();
 
-      // No real refresh token (login page or demo mode) — pass the 401 through
-      // without clearing auth, so demo mode stays on the dashboard.
-      if (!refreshToken || refreshToken === 'demo') {
-        _refreshing = false;
+      if (!refreshToken) {
         return Promise.reject(error);
       }
 
@@ -78,7 +77,7 @@ api.interceptors.response.use(
       _refreshQueue.forEach((p) => p.reject(refreshError));
       _refreshQueue = [];
 
-      // Clear auth and let the auth guard redirect to login
+      // Clear auth and let the route guards redirect to login
       const { useAuthStore } = require('../stores/authStore');
       const { clearTokens } = require('./tokens');
       useAuthStore.getState().clearAuth();
@@ -91,47 +90,50 @@ api.interceptors.response.use(
   }
 );
 
-// ── Typed API calls ────────────────────────────────────────────────────────────
+// ── Typed API calls (return parsed response data, not the axios response) ─────
+
+const data = (promise) => promise.then((res) => res.data);
 
 export const authApi = {
   login: (email, password) =>
-    api.post('/api/auth/login', { email, password }),
+    data(api.post('/api/auth/login', { email, password })),
   refresh: (refresh_token) =>
-    api.post('/api/auth/refresh', { refresh_token }),
-  logout: () => api.post('/api/auth/logout'),
-  me: () => api.get('/api/auth/me'),
+    data(api.post('/api/auth/refresh', { refresh_token })),
+  // Hub revokes the refresh token's JTI; it requires the token in the body.
+  logout: (refresh_token) => api.post('/api/auth/logout', { refresh_token }),
+  me: () => data(api.get('/api/auth/me')),
 };
 
 export const eventsApi = {
-  list: (params) => api.get('/api/events', { params }),
-  summary: () => api.get('/api/events/summary'),
-  get: (id) => api.get(`/api/events/${id}`),
+  list: (params) => data(api.get('/api/events', { params })),
+  summary: () => data(api.get('/api/events/summary')),
+  get: (id) => data(api.get(`/api/events/${id}`)),
 };
 
 export const documentsApi = {
   upload: (formData) =>
-    api.post('/api/documents/upload', formData, {
+    data(api.post('/api/documents/upload', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
-    }),
-  list: () => api.get('/api/documents'),
-  get: (id) => api.get(`/api/documents/${id}`),
+    })),
+  list: () => data(api.get('/api/documents')),
+  get: (id) => data(api.get(`/api/documents/${id}`)),
   delete: (id) => api.delete(`/api/documents/${id}`),
 };
 
 export const devicesApi = {
-  list: () => api.get('/api/devices'),
-  get: (id) => api.get(`/api/devices/${id}`),
-  register: (body) => api.post('/api/devices/register', body),
+  list: () => data(api.get('/api/devices')),
+  get: (id) => data(api.get(`/api/devices/${id}`)),
+  register: (body) => data(api.post('/api/devices/register', body)),
 };
 
 export const usersApi = {
-  list: () => api.get('/api/users'),
-  create: (body) => api.post('/api/users', body),
-  get: (id) => api.get(`/api/users/${id}`),
-  update: (id, body) => api.patch(`/api/users/${id}`, body),
+  list: () => data(api.get('/api/users')),
+  create: (body) => data(api.post('/api/users', body)),
+  get: (id) => data(api.get(`/api/users/${id}`)),
+  update: (id, body) => data(api.patch(`/api/users/${id}`, body)),
   delete: (id) => api.delete(`/api/users/${id}`),
 };
 
 export const auditApi = {
-  list: (params) => api.get('/api/audit', { params }),
+  list: (params) => data(api.get('/api/audit', { params })),
 };
