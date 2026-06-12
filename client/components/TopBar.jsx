@@ -55,5 +55,5 @@ const s = StyleSheet.create({
   },
   roleText: { color: dark.brand.blue, fontSize: 10, fontWeight: '700' },
   email: { color: dark.ink.muted, fontSize: 12, maxWidth: 140 },
-  logoutBtn: { padding: 4 },
+  logoutBtn: { padding: 12, minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
 });
