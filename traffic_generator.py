@@ -16,12 +16,17 @@ import httpx
 
 HUB_URL = os.getenv("HUB_URL", "http://hub:8000")
 SERVICE_EMAIL = os.getenv("SERVICE_ACCOUNT_EMAIL", "service@thabashield.local")
-SERVICE_PASSWORD = os.getenv("SERVICE_ACCOUNT_PASSWORD", "change-me-service")
+SERVICE_PASSWORD = os.getenv("SERVICE_ACCOUNT_PASSWORD")
+if not SERVICE_PASSWORD:
+    raise SystemExit(
+        "[traffic] SERVICE_ACCOUNT_PASSWORD must be set in the environment — "
+        "see .env.example for the required variables."
+    )
 RATE = int(os.getenv("TRAFFIC_RATE", "5"))  # events per second
 
 _NORMAL_PATTERNS = [
     {
-        "module": "api_anomaly", "layer": 2,
+        "module": "api_anomaly",
         "status": "normal", "severity": "info",
         "title": "Normal API request",
         "details": {
@@ -33,7 +38,7 @@ _NORMAL_PATTERNS = [
         },
     },
     {
-        "module": "safecharge", "layer": 3,
+        "module": "safecharge",
         "status": "safe", "severity": "info",
         "title": "[SIMULATED DEVICE] Station heartbeat — safe",
         "source_ref": "emulator-001",
@@ -41,7 +46,7 @@ _NORMAL_PATTERNS = [
         "details": {"simulated": True, "source": "traffic_generator"},
     },
     {
-        "module": "secure_univio", "layer": 1,
+        "module": "secure_univio",
         "status": "verified", "severity": "info",
         "title": "Document verified: report.pdf",
         "details": {"filename": "report.pdf", "flags": [], "risk_score": 0.0, "source": "traffic_generator"},
@@ -50,7 +55,7 @@ _NORMAL_PATTERNS = [
 
 _ANOMALY_PATTERNS = [
     {
-        "module": "api_anomaly", "layer": 2,
+        "module": "api_anomaly",
         "status": "threat", "severity": "critical",
         "title": "Brute-Force Attack Pattern Detected",
         "details": {
@@ -62,7 +67,7 @@ _ANOMALY_PATTERNS = [
         },
     },
     {
-        "module": "api_anomaly", "layer": 2,
+        "module": "api_anomaly",
         "status": "warning", "severity": "warning",
         "title": "Data Scraping Pattern Detected",
         "details": {
@@ -74,7 +79,7 @@ _ANOMALY_PATTERNS = [
         },
     },
     {
-        "module": "safecharge", "layer": 3,
+        "module": "safecharge",
         "status": "unsafe", "severity": "critical",
         "title": "[SIMULATED DEVICE] Skimming Device Detected",
         "source_ref": "emulator-003",
@@ -82,7 +87,7 @@ _ANOMALY_PATTERNS = [
         "details": {"simulated": True, "tamper_flag": True, "source": "traffic_generator"},
     },
     {
-        "module": "secure_univio", "layer": 1,
+        "module": "secure_univio",
         "status": "rejected", "severity": "critical",
         "title": "Document Rejected: suspicious upload",
         "details": {

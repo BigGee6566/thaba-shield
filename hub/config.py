@@ -53,9 +53,11 @@ class Settings(BaseSettings):
     ADMIN_EMAIL: str = "admin@thabashield.local"
     ADMIN_PASSWORD: str = "change-me-immediately"
 
-    # Service account (traffic generator + emulator)
+    # Service account (traffic generator + emulator).
+    # No default password: startup fails fast unless it is provided via .env —
+    # see .env.example for the required variables.
     SERVICE_ACCOUNT_EMAIL: str = "service@thabashield.local"
-    SERVICE_ACCOUNT_PASSWORD: str = "change-me-service"
+    SERVICE_ACCOUNT_PASSWORD: str
 
     # External services
     SAFECHARGE_HOST: str = "safecharge-emulator"

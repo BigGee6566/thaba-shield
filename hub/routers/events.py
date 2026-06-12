@@ -31,9 +31,15 @@ async def ingest_event(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    layer = _MODULE_LAYER.get(body.module)
+    if layer is None:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Unknown module '{body.module}'. Valid values: {sorted(_MODULE_LAYER)}",
+        )
     event = Event(
         module=body.module,
-        layer=_MODULE_LAYER[body.module],
+        layer=layer,
         status=body.status,
         severity=body.severity,
         title=body.title,
