@@ -1,4 +1,4 @@
-import { ScrollView, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { ScrollView, View, Text, TouchableOpacity, StyleSheet, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { dark } from '../../lib/theme';
@@ -37,34 +37,52 @@ const STATS = [
 
 export default function MarketingHome() {
   const router = useRouter();
+  const { width } = useWindowDimensions();
+  const isMobile = width < 480;
+  const isTablet = width < 768;
+  const isDesktop = width >= 1200;
+
+  // Stat grid: 4-col desktop, 2x2 tablet, 1-col mobile
+  const statWidth = isMobile ? '100%' : isTablet ? '50%' : '25%';
+
+  // Layer cards: 3-col desktop, 2-col tablet, 1-col mobile
+  const layerWidth = isMobile ? '100%' : isTablet ? '100%' : isDesktop ? '31%' : '48%';
 
   return (
-    <ScrollView style={s.scroll} contentContainerStyle={s.container}>
+    <ScrollView style={s.scroll} contentContainerStyle={[s.container, { paddingHorizontal: isMobile ? 16 : 24 }]}>
 
       {/* Hero */}
-      <View style={s.hero}>
-        <ShieldMark size={96} />
-        <Text style={s.heroTitle}>Cyber Resilience{'\n'}at Every Layer</Text>
+      <View style={[s.hero, { paddingHorizontal: isMobile ? 8 : 32, paddingTop: isMobile ? 36 : 52 }]}>
+        <ShieldMark size={isMobile ? 72 : 96} />
+        <Text style={[s.heroTitle, { fontSize: isMobile ? 24 : 30 }]}>
+          Cyber Resilience{'\n'}at Every Layer
+        </Text>
         <Text style={s.heroSub}>
           ThabaShield unifies identity protection, API behavioural intelligence, and
           physical-layer safety into a single operational dashboard — so threats are
           detected before damage is done.
         </Text>
-        <View style={s.ctaRow}>
-          <TouchableOpacity style={s.ctaPrimary} onPress={() => router.push('/(console)/dashboard')}>
+        <View style={[s.ctaRow, { flexDirection: isMobile ? 'column' : 'row' }]}>
+          <TouchableOpacity
+            style={[s.ctaPrimary, isMobile && { width: '100%', justifyContent: 'center' }]}
+            onPress={() => router.push('/(console)/dashboard')}
+          >
             <MaterialIcons name="lock-open" size={16} color="#fff" />
             <Text style={s.ctaPrimaryText}>Access Dashboard</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={s.ctaSecondary} onPress={() => router.push('/(marketing)/solutions')}>
+          <TouchableOpacity
+            style={[s.ctaSecondary, isMobile && { width: '100%', alignItems: 'center' }]}
+            onPress={() => router.push('/(marketing)/solutions')}
+          >
             <Text style={s.ctaSecondaryText}>Explore Solutions</Text>
           </TouchableOpacity>
         </View>
       </View>
 
-      {/* Stats strip */}
+      {/* Stats strip — 4-col → 2x2 → 1-col */}
       <View style={s.stats}>
         {STATS.map(([value, label]) => (
-          <View key={label} style={s.stat}>
+          <View key={label} style={[s.stat, { width: statWidth }]}>
             <Text style={s.statValue}>{value}</Text>
             <Text style={s.statLabel}>{label}</Text>
           </View>
@@ -73,16 +91,16 @@ export default function MarketingHome() {
 
       {/* Section heading */}
       <View style={s.sectionHead}>
-        <Text style={s.sectionTitle}>Three-Layer Defence</Text>
+        <Text style={[s.sectionTitle, { fontSize: isMobile ? 16 : 18 }]}>Three-Layer Defence</Text>
         <Text style={s.sectionSub}>
           Each layer operates independently — a breach in one cannot cascade through the others.
         </Text>
       </View>
 
-      {/* Layer cards */}
+      {/* Layer cards — 3-col desktop, 1-col mobile */}
       <View style={s.layers}>
         {LAYERS.map((l) => (
-          <View key={l.title} style={[s.layerCard, { borderTopColor: l.color }]}>
+          <View key={l.title} style={[s.layerCard, { borderTopColor: l.color, width: layerWidth }]}>
             <View style={[s.iconBadge, { backgroundColor: l.color + '22' }]}>
               <MaterialIcons name={l.icon} size={24} color={l.color} />
             </View>
@@ -110,21 +128,20 @@ export default function MarketingHome() {
 
 const s = StyleSheet.create({
   scroll: { flex: 1, backgroundColor: dark.bg.deep },
-  container: { paddingBottom: 48 },
+  container: { paddingBottom: 48, maxWidth: 1200, alignSelf: 'center', width: '100%' },
 
   hero: {
-    alignItems: 'center', paddingHorizontal: 32,
-    paddingTop: 52, paddingBottom: 40, gap: 16,
+    alignItems: 'center', paddingBottom: 40, gap: 16,
   },
   heroTitle: {
-    fontSize: 30, fontWeight: '800', color: dark.ink.primary,
+    fontWeight: '800', color: dark.ink.primary,
     textAlign: 'center', lineHeight: 38, marginTop: 8,
   },
   heroSub: {
     fontSize: 14, color: dark.ink.muted,
     textAlign: 'center', lineHeight: 22, maxWidth: 520,
   },
-  ctaRow: { flexDirection: 'row', gap: 12, marginTop: 8, flexWrap: 'wrap', justifyContent: 'center' },
+  ctaRow: { gap: 12, marginTop: 8, flexWrap: 'wrap', justifyContent: 'center' },
   ctaPrimary: {
     backgroundColor: dark.brand.red, flexDirection: 'row', alignItems: 'center',
     gap: 8, paddingHorizontal: 24, paddingVertical: 13, borderRadius: 8,
@@ -136,12 +153,13 @@ const s = StyleSheet.create({
   },
   ctaSecondaryText: { color: dark.ink.primary, fontWeight: '600', fontSize: 14 },
 
+  // Stats: flexWrap so 4→2x2→1 col works via statWidth
   stats: {
-    flexDirection: 'row', backgroundColor: dark.bg.elev,
+    flexDirection: 'row', flexWrap: 'wrap', backgroundColor: dark.bg.elev,
     paddingVertical: 22, paddingHorizontal: 16,
     borderTopWidth: 1, borderBottomWidth: 1, borderColor: dark.ink.hairline,
   },
-  stat: { flex: 1, alignItems: 'center', gap: 4 },
+  stat: { alignItems: 'center', gap: 4, paddingVertical: 6 },
   statValue: { fontSize: 20, fontWeight: '800', color: dark.brand.red },
   statLabel: {
     fontSize: 9, color: dark.ink.muted,
@@ -149,13 +167,14 @@ const s = StyleSheet.create({
   },
 
   sectionHead: { paddingHorizontal: 24, paddingTop: 36, paddingBottom: 4, alignItems: 'center' },
-  sectionTitle: { fontSize: 18, fontWeight: '800', color: dark.ink.primary, textAlign: 'center' },
+  sectionTitle: { fontWeight: '800', color: dark.ink.primary, textAlign: 'center' },
   sectionSub: {
     fontSize: 12, color: dark.ink.muted,
     textAlign: 'center', lineHeight: 18, marginTop: 6, maxWidth: 420,
   },
 
-  layers: { padding: 20, gap: 14 },
+  // Layer cards: flexWrap row, each card gets layerWidth from inline style
+  layers: { padding: 20, flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
   layerCard: {
     backgroundColor: dark.bg.panel, borderRadius: 12, padding: 18,
     flexDirection: 'row', gap: 14, alignItems: 'flex-start',
