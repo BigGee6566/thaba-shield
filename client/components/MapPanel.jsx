@@ -89,14 +89,17 @@ function NativeMap({ events }) {
   }
 }
 
-export default function MapPanel({ events = [], height = 260 }) {
+export default function MapPanel({ events = [], height = 260, live = false }) {
   const hasMap = Platform.OS === 'web' ? !!LeafletMap : true;
 
   return (
     <View style={[s.wrap, { height }]}>
       <View style={s.header}>
         <Text style={s.headerText}>Unified Threat Map</Text>
-        <Text style={s.seeded}>[SEEDED DEMO DATA]</Text>
+        <View style={s.headerRight}>
+          <View style={[s.liveDot, { backgroundColor: live ? (dark.status?.green || '#2FAE5A') : dark.ink.muted }]} />
+          <Text style={s.seeded}>{live ? 'LIVE' : 'OFFLINE'} · [SYNTHETIC DEMO TRAFFIC]</Text>
+        </View>
       </View>
       <View style={s.mapArea}>
         {Platform.OS === 'web'
@@ -124,6 +127,8 @@ const s = StyleSheet.create({
     backgroundColor: dark.bg.elev,
   },
   headerText: { color: dark.ink.primary, fontSize: 12, fontWeight: '700' },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  liveDot: { width: 6, height: 6, borderRadius: 3 },
   seeded: { color: dark.ink.muted, fontSize: 9 },
   mapArea: { flex: 1, backgroundColor: '#0d1e35' },
   fallback: { flex: 1, alignItems: 'center', justifyContent: 'center' },

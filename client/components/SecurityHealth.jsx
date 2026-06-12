@@ -52,13 +52,12 @@ export default function SecurityHealth() {
       } catch {}
 
       try {
-        // Events summary — count critical/warning (threats blocked)
+        // Events summary rows: [{ module, severity, count }] — count critical/warning
         const summary = await eventsApi.summary();
         if (!cancelled) {
-          let threats = 0;
-          for (const mod of Object.values(summary)) {
-            threats += (mod.critical || 0) + (mod.warning || 0);
-          }
+          const threats = (summary || [])
+            .filter((row) => row.severity === 'critical' || row.severity === 'warning')
+            .reduce((acc, row) => acc + row.count, 0);
           setThreatCount(threats);
         }
       } catch {}
